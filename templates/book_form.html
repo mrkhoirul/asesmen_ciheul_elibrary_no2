@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+{% with request.resolver_match.view_name as view_name %}
+    {% if view_name == 'book_upload' %}
+        <h3>Upload Buku</h3>
+    {% else %}
+        <h3>Edit Buku</h3>
+    {% endif %}
+{% endwith %}
+
+<hr>
+{% if form.errors %}
+    <div class="mb-3">
+        <div class="alert alert-danger alert-dismissible fade show align-items-center" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> 
+            {% for error in form.file.errors %}
+                {{ error }}
+            {% endfor %}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+    <div class="mb-3">
+        {{ form.file.as_widget }}
+    </div>
+    <div class="form-floating mb-3">
+        {{ form.title.as_widget }}
+        <label for="{{ form.title.id_for_label }}">Judul Buku</label>
+    </div>
+    <div class="form-floating mb-3">
+        {{ form.description.as_widget }}
+        <label for="{{ form.description.id_for_label }}">Deskripsi Buku</label>
+    </div>
+    <div class="form-floating mb-3">
+        {{ form.author.as_widget }}
+        <label for="{{ form.author.id_for_label }}">Penulis Buku</label>
+    </div>
+    <div class="form-floating mb-3">
+        {{ form.year.as_widget }}
+        <label for="{{ form.year.id_for_label }}">Tahun Terbit</label>
+    </div>
+    <div class="form-floating mb-3">
+        {{ form.genre.as_widget }}
+        <label for="{{ form.genre.id_for_label }}">Genre</label>
+    </div>
+    {% with request.resolver_match.view_name as view_name %}
+        {% if view_name == 'book_upload' %}
+            <button class="btn btn-primary">Upload</button>
+        {% else %}
+            <button class="btn btn-primary">Edit</button>
+        {% endif %}
+    {% endwith %}
+</form>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base_preview.html' %}
+{% block content %}
+<h4>Preview: {{ book.title }}</h4>
+<div class="text-center">
+  {% if page_urls %}
+    <img src="{{ page_urls.0 }}" class="img-fluid">
+  {% else %}
+    <p>No preview available</p>
+  {% endif %}
+</div>
+{% endblock %}

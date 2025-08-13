@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+        {% load static %}
+        <link rel="stylesheet" href="{% static 'css/togglePassword.css' %}">
+        <title>{% block title %} Daftar Akun | E-Library {% endblock %}</title>
+    </head>
+    <body class="bg-body-secondary">
+        <div class="container-fluid" style="height: 100vh; width: 100vh;">	
+            <div class="row h-100 w-100">
+                <div class="col-md-8 bg-light my-auto mx-auto shadow p-5 rounded">
+                    <div class="mb-3 text-center">
+                        <h1 class="mb-3">E-Library</h1>
+                        <h2 class="h5 mt-4 mb-3">Daftar</h2>
+                    </div>
+                    {% if form_valid %}
+                        <div class="mb-3">
+                            <div class="alert alert-success alert-dismissible fade show align-items-center" role="alert">
+                                <i class="bi bi-check-circle-fill"></i> Berhasil mendaftar akun. Silakan masuk untuk melanjutkan.
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        </div>
+                    {% endif %}
+                    <form method="post" action="{% url 'register' %}" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        <div class="form-floating mb-3">
+                            {{ form.email.as_widget }}
+                            <label for="{{ form.email.id_for_label }}">Email address</label>
+                            <div class="invalid-feedback">
+                                {% for error in form.email.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="input-group mb-3">
+                            <div class="form-floating is-invalid">
+                                {{ form.password1.as_widget }}
+                                <label for="{{ form.password1.id_for_label }}">Password</label>
+                            </div>
+                            <div class="input-group-text border-start-0 bg-white">
+                                <button type="button" id="{{ form.password1.id_for_label }}-togglePassword" class="btn border-0 btn-toggle-password-visibility"></button>
+                            </div>
+                            <div class="invalid-feedback">
+                                {% if not message %}
+                                    {% for error in form.password1.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                {% else %}
+                                    {{ message }}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                         <div class="input-group mb-3">
+                            <div class="form-floating is-invalid">
+                                {{ form.password2.as_widget }}
+                                <label for="{{ form.password2.id_for_label }}">Konfirmasi Password</label>
+                            </div>
+                            <div class="input-group-text border-start-0 bg-white">
+                                <button type="button" id="{{ form.password2.id_for_label }}-togglePassword" class="btn border-0 btn-toggle-password-visibility"></button>
+                            </div>
+                            <div class="invalid-feedback">
+                                {% if not message %}
+                                    {% for error in form.password2.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                {% else %}
+                                    {{ message }}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            Sudah punya akun? 
+                            <a href="{% url 'login' %}" class="link-offset-3-hover link-underline link-underline-opacity-0 link-underline-opacity-75-hover link-opacity-50-hover">
+                                Masuk Sekarang
+                            </a>
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary w-100 mb-3">Daftar Akun</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {	
+            var togglePasswordButton = document.getElementById("{{ form.password1.id_for_label }}-togglePassword");
+            var togglePasswordButton2 = document.getElementById("{{ form.password2.id_for_label }}-togglePassword");
+            togglePasswordButton.addEventListener('click', function() {
+                var passwordField = document.getElementById('{{ form.password1.id_for_label }}');
+                var type = passwordField.getAttribute('type');
+                if(type === 'password') {
+                    passwordField.setAttribute('type', 'text');
+                } else {
+                    passwordField.setAttribute('type', 'password');
+                }
+            });
+            togglePasswordButton2.addEventListener('click', function() {
+                var passwordField = document.getElementById('{{ form.password2.id_for_label }}');
+                var type = passwordField.getAttribute('type');
+                if(type === 'password') {
+                    passwordField.setAttribute('type', 'text');
+                } else {
+                    passwordField.setAttribute('type', 'password');
+                }
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+    </body>
+</html>

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <h2>Edit Profil</h2>
+    <hr>
+    <div class="card p-4" style="max-width: 500px;">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="id_photo" class="form-label">Foto</label><br>
+                {% if user.profile.photo %}
+                    <img src="{{ user.profile.photo.url }}" alt="Foto Profil" class="rounded mb-2" width="100">
+                {% endif %}
+                {{ profil_form.photo }}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_first_name" class="form-label">Nama</label>
+                {{ user_form.first_name }}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_email" class="form-label">Email Address</label>
+                {{ user_form.email }}
+            </div>
+
+            <button type="submit" class="btn btn-success">Simpan</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

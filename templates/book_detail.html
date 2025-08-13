@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+  <div class="col-md-3">
+    {% if book.cover_image %}
+        <img src="{{ book.cover_image.url }}" class="img-fluid me-3">
+      {% else %}
+        {% load static %}
+        <img src="{% static 'img/default_cover.jpg' %}" class="img-fluid me-3">
+      {% endif %}
+  </div>
+  <div class="col-md-9">
+    <h2>{{ book.title }}</h2>
+    <p><strong>Penulis:</strong> {{ book.author }}</p>
+    <p><strong>Tahun:</strong> {{ book.year }}</p>
+    <p><strong>Genre:</strong> {{ book.genre }}</p>
+    <p><strong>Jumlah Halaman:</strong> {{ book.pages }}</p>
+    {% if not book.has_analysis %}
+      <div id="result">
+        <button id="analyzeBtn" onclick="startAnalysis()" class="btn btn-primary mb-3">Analisis Buku</button>
+      </div>
+      <div id="status" class="mb-3"></div>
+    {% else %}
+      <strong>Kata-kata Relevan:</strong>
+      <ul>
+        {% for word in book.relevant_words %}
+          <li>{{ word }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <p>{{ book.description }}</p>
+
+    <form method="post" class="mb-3">{% csrf_token %}
+        {% with request.resolver_match.view_name as view_name %}
+            <input type="text" class="d-none" value="{{ view_name }}", name="viewName">
+        {% endwith %}
+        {% if user.is_authenticated %}
+            {% if user in book.favorites.all %}
+              <button class="btn btn-outline-secondary">★ Unfavorite</button>
+            {% else %}
+              <button class="btn btn-warning">☆ Favorite</button>
+            {% endif %}
+        {% endif %}
+    </form>
+
+    <a href="{% url 'book_preview' book.id %}" class="btn btn-outline-primary">Baca Buku</a>
+    {% if user == book.uploaded_by %}
+      <a href="{% url 'book_edit' book.id %}" class="btn btn-outline-secondary">Edit</a>
+      <a href="{% url 'book_delete' book.id %}" class="btn btn-outline-danger">Hapus</a>
+    {% endif %}
+  </div>
+</div>
+<script>
+function startAnalysis() {
+    document.getElementById("analyzeBtn").disabled = true
+    document.getElementById("analyzeBtn").innerHTML = "<span class='spinner-border spinner-border-sm' aria-hidden='true'></span><span role='status' class='ms-2'>Menganalisis buku...</span>"
+    fetch("", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}",
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "viewName=analyze"
+    }).then(res => res.json())
+      .then(data => {
+          if (data.status === "started") {
+              pollStatus();
+          }
+      });
+}
+
+function pollStatus() {
+    fetch("{% url 'check_analysis_status' book.id %}")
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "done") {
+            let html = "<strong>Kata-kata Relevan:</strong><ul>";
+            data.words.forEach(w => { html += `<li>${w}</li>`; });
+            html += "</ul>";
+            document.getElementById("result").innerHTML = html;
+        } else {
+            setTimeout(pollStatus, 2000);
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Konfirmasi Hapus</h3>
+<p>Apakah anda yakin ingin menghapus buku ini?</p>
+<form method="post">{% csrf_token %}
+  <a href="{% url 'book_detail' object.id %}" class="btn btn-secondary">Batal</a>
+  <button class="btn btn-danger">Hapus</button>
+</form>
+{% endblock %}
